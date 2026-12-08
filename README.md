@@ -1,5 +1,8 @@
 # 🎭 FamilyTime — Shows · Travel · Stay. One Trip, Sorted.
 
+**🔗 Live app (share this): https://vikasjadhav110889-code.github.io/familytime/**
+Install it like an app: Android Chrome → *📲 Install App*; iPhone Safari → *Share → Add to Home Screen* (see `MOBILE_APP.md`).
+
 End-to-end outing platform for family & friends: discover a show/event (including local
 events **not on BookMyShow**), pick seats, add travel to that city, add a stay, verify
 Govt ID, and pay once via UPI — with group cost-splitting and one itinerary.
