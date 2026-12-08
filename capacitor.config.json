@@ -1,0 +1,7 @@
+{
+  "appId": "in.familytime.app",
+  "appName": "FamilyTime",
+  "webDir": ".",
+  "backgroundColor": "#0f0b1e",
+  "server": { "androidScheme": "https" }
+}

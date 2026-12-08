@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FamilyTime — Shows · Travel · Stay. One Trip, Sorted.</title>
+<meta name="description" content="FamilyTime: Discover shows & local events not on any other platform, book travel and stays, verify ID, pay via UPI — end-to-end trip planning for family & friends.">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff4d6d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FamilyTime">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#" data-nav="home">🎭 <span>Family<em>Time</em></span></a>
+  <nav class="nav" aria-label="Main">
+    <button data-nav="home" class="navlink active">Discover</button>
+    <button data-nav="trips" class="navlink">My Trips <span id="tripCount" class="badge hidden">0</span></button>
+    <button data-nav="add" class="navlink">+ List an Event</button>
+  </nav>
+  <div class="top-actions">
+    <button id="shareBtn" class="icon-btn" title="Share FamilyTime with friends" aria-label="Share this app">🔗 Share</button>
+    <button id="installBtn" class="btn ghost small hidden" title="Install FamilyTime as an app">📲 Install App</button>
+    <button id="wishlistBtn" class="icon-btn" title="Wishlist" aria-label="Wishlist">♥ <span id="wishCount">0</span></button>
+    <span id="userChip" class="user-chip hidden"></span>
+    <button id="authBtn" class="btn primary small">Login / Sign up</button>
+    <button id="logoutBtn" class="btn ghost small hidden">Logout</button>
+  </div>
+</header>
+
+<!-- ============ HOME / DISCOVER ============ -->
+<main id="view-home" class="view">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">PLAN TOGETHER · GO TOGETHER ❤️</p>
+      <h1>Plan a family day out,<br>without the juggling.</h1>
+      <p class="sub">Tell us who's coming — we'll line up the show, the ride and the stay in one simple flow. Even local gems <b>not on BookMyShow</b>.</p>
+      <form id="plannerForm" class="planner" aria-label="Start your family plan">
+        <div class="planner-head"><b>👨‍👩‍👧 Start your plan</b><span>30 seconds · no payment yet</span></div>
+        <div class="planner-grid">
+          <label>Who's coming?<select id="planWho"><option>Family</option><option>Friends</option><option>Couple</option><option>Just me</option></select></label>
+          <label>How many people?<select id="planPeople"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+          <label>Where to?<select id="planCity"><option value="">Anywhere</option></select></label>
+          <label>When?<input id="planDate" type="date"></label>
+        </div>
+        <button class="btn primary full" type="submit">Find shows for us →</button>
+        <ol class="flow-mini"><li class="on">1 · Who's coming</li><li>2 · Pick a show</li><li>3 · Ride & stay</li><li>4 · Pay together</li></ol>
+      </form>
+      <form id="searchForm" class="searchbar" role="search">
+        <input id="q" type="search" placeholder="Search concerts, comedy, melas, theatre, food fests…" aria-label="Search shows">
+        <select id="cityFilter" aria-label="City"><option value="">All Cities</option></select>
+        <input id="dateFilter" type="date" aria-label="Date">
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      <div class="chips" id="catChips" role="group" aria-label="Categories"></div>
+      <div class="trust-row">
+        <span>🆔 Govt-ID verified bookings</span><span>💳 GPay · PhonePe · Paytm UPI</span><span>↩️ Free cancellation*</span><span>👨‍👩‍👧 Group split built-in</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>✨ Exclusive & Local Gems</h2><span class="hint">Not available on BookMyShow — listed directly by organisers on FamilyTime</span></div>
+    <div id="exclusiveGrid" class="grid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>🔥 Shows your group will love</h2><span id="resultCount" class="hint" role="status"></span></div>
+    <details class="more-filters"><summary>More filters & sorting (optional)</summary>
+    <div class="filters-row">
+      <label>Sort <select id="sortBy"><option value="popular">Most popular</option><option value="priceLow">Price: low → high</option><option value="priceHigh">Price: high → low</option><option value="rating">Top rated</option><option value="date">Date</option></select></label>
+      <label><input type="checkbox" id="onlyExclusive"> Only Exclusive / Local</label>
+      <label><input type="checkbox" id="familyOnly"> Family friendly</label>
+      <label>Max ticket ₹ <input id="maxPrice" type="number" min="0" placeholder="Any" class="small-input"></label>
+    </div>
+    </details>
+    <div id="eventGrid" class="grid"></div>
+    <div id="emptyState" class="empty hidden"><h3>No shows match 😕</h3><p>Try another city/date — or <button class="link" data-nav="add">list this event yourself</button> if you're the organiser.</p><button class="btn ghost" id="clearFilters">Clear filters</button></div>
+  </section>
+
+  <section class="section how">
+    <h2>As easy as planning on the family WhatsApp group 💬</h2>
+    <ol class="steps">
+      <li><b>1. Who's coming?</b><span>Tell us your group size once — we remember it everywhere.</span></li>
+      <li><b>2. Pick a show</b><span>One tap picks the best seats together for your group.</span></li>
+      <li><b>3. Ride & stay</b><span>Add a bus/train and a hotel only if you need them. Skip freely.</span></li>
+      <li><b>4. Pay together</b><span>One UPI payment, cost split per person, plan shared with everyone.</span></li>
+    </ol>
+  </section>
+</main>
+
+<!-- ============ DETAIL ============ -->
+<main id="view-detail" class="view hidden"><div id="detailWrap"></div></main>
+
+<!-- ============ CHECKOUT WIZARD ============ -->
+<main id="view-checkout" class="view hidden">
+  <div class="wrap narrow">
+    <button class="link" id="backToDetail">← Back to show</button>
+    <h2>Almost done — let's finish your plan 🎉</h2>
+    <p class="hint">One step at a time. Skip anything you don't need — you can always add it later.</p>
+    <div class="progress" aria-hidden="true"><span id="wizProgress"></span></div>
+    <ol class="wizard" id="wizardSteps"><li data-w="1" class="on">🚌 Reach</li><li data-w="2">🏨 Stay</li><li data-w="3">👨‍👩‍👧 Family & ID</li><li data-w="4">💳 Review & Pay</li></ol>
+
+    <section class="panel" data-panel="1">
+      <h3>🚌 How will you reach <span class="destCity"></span>?</h3>
+      <p class="hint">Live-style options from our partners. “Add to trip” bundles it into your single payment; “Partner site” deep-links you out.</p>
+      <div class="chips"><button class="chip mode-chip on" data-mode="">All</button><button class="chip mode-chip" data-mode="Bus">🚌 Bus</button><button class="chip mode-chip" data-mode="Train">🚆 Train</button><button class="chip mode-chip" data-mode="Flight">✈️ Flight</button><button class="chip mode-chip" data-mode="Cab">🚕 Cab</button></div>
+      <label>From city <input id="fromCity" value="Your City" class="small-input wide"></label>
+      <div id="travelList" class="list"></div>
+      <button class="btn ghost" id="skipTravel">I'll manage travel myself →</button>
+    </section>
+
+    <section class="panel hidden" data-panel="2">
+      <h3>🏨 Stay in <span class="destCity"></span></h3>
+      <div class="filters-row">
+        <select id="stayType"><option value="">All stays</option><option>Hotel</option><option>Resort</option><option>Homestay</option><option>Hostel</option></select>
+        <label><input type="checkbox" id="stayFamily"> Family rooms</label>
+        <label><input type="checkbox" id="stayPool"> Pool</label>
+        <label><input type="checkbox" id="stayPet"> Pet friendly</label>
+        <label>Nights <input id="nights" type="number" value="1" min="1" max="30" class="small-input"></label>
+        <label>Rooms <input id="rooms" type="number" value="1" min="1" max="10" class="small-input"></label>
+      </div>
+      <div id="stayList" class="list"></div>
+      <button class="btn ghost" id="skipStay">No stay needed →</button>
+    </section>
+
+    <section class="panel hidden" data-panel="3">
+      <h3>👨‍👩‍👧 Travellers & Government ID verification</h3>
+      <p class="hint">Required for travel/stay partners & venue entry. ID number is masked & stored only as a verified flag on this device (demo).</p>
+      <div id="travellerList"></div>
+      <button class="btn ghost small" id="addTraveller">+ Add traveller (split cost)</button>
+      <div class="id-box">
+        <label>ID type <select id="idType"><option>Aadhaar</option><option>PAN</option><option>Passport</option><option>Driving Licence</option><option>Voter ID</option></select></label>
+        <label>Full name (as on ID) <input id="idName" placeholder="e.g. Vikas Sharma"></label>
+        <label>ID number <input id="idNumber" placeholder="e.g. 1234 5678 9012" autocomplete="off"></label>
+        <button class="btn primary" id="verifyIdBtn" type="button">Verify ID</button>
+        <p id="idStatus" role="status"></p>
+      </div>
+    </section>
+
+    <section class="panel hidden" data-panel="4">
+      <h3>💳 Review your plan & pay</h3>
+      <div id="itineraryPreview" class="timeline"></div>
+      <p class="hint">Looks good? Pay once — tickets, ride and stay are all included.</p>
+      <div class="pay-methods" role="radiogroup" aria-label="Payment method">
+        <label class="pay-card"><input type="radio" name="pay" value="GPay UPI" checked><span>🟢 Google Pay</span></label>
+        <label class="pay-card"><input type="radio" name="pay" value="PhonePe UPI"><span>🟣 PhonePe</span></label>
+        <label class="pay-card"><input type="radio" name="pay" value="Paytm UPI"><span>🔵 Paytm</span></label>
+        <label class="pay-card"><input type="radio" name="pay" value="Card"><span>💳 Card</span></label>
+      </div>
+      <div id="upiBox"><label>UPI ID <input id="upiId" placeholder="yourname@okhdfcbank"></label><p class="hint">Format: name@bank — validated before payment.</p></div>
+      <div id="cardBox" class="hidden"><label>Card number <input id="cardNum" placeholder="4111 1111 1111 1111" inputmode="numeric"></label><label>Expiry <input id="cardExp" placeholder="12/28"></label><label>CVV <input id="cardCvv" type="password" maxlength="3" placeholder="123"></label></div>
+      <p id="payError" class="error" role="alert"></p>
+    </section>
+
+    <aside class="summary" id="summaryBox"></aside>
+    <div class="wizard-nav">
+      <button class="btn ghost hidden" id="wizBack">← Back</button>
+      <button class="btn primary" id="wizNext">Continue →</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ MY TRIPS ============ -->
+<main id="view-trips" class="view hidden"><div class="wrap"><h2>🧳 My Trips & Bookings</h2><div id="tripList"></div></div></main>
+
+<!-- ============ ADD EVENT ============ -->
+<main id="view-add" class="view hidden"><div class="wrap narrow">
+  <h2>🎪 List an event — reach families everywhere</h2>
+  <p class="hint">Street play, school fest, indie gig, village mela — if it's not on BookMyShow, it belongs here. No listing fee for community events.</p>
+  <form id="addEventForm" class="form" novalidate>
+    <label>Event title *<input name="title" required placeholder="e.g. Riverside Indie Music Night"></label>
+    <label>City *<input name="city" required placeholder="e.g. Pune"></label>
+    <label>Venue *<input name="venue" required placeholder="e.g. Koregaon Park Amphitheatre"></label>
+    <label>Category <select name="category"><option>Concert</option><option>Comedy</option><option>Theatre</option><option>Movie</option><option>Sports</option><option>Festival</option><option>Workshop</option><option>Local / Indie</option></select></label>
+    <label>Date *<input name="date" type="date" required></label>
+    <label>Ticket price (₹) *<input name="price" type="number" min="0" required placeholder="299"></label>
+    <label>Description <textarea name="desc" rows="3" placeholder="What should families expect?"></textarea></label>
+    <label><input type="checkbox" name="family"> Family friendly</label>
+    <p class="error" id="addError" role="alert"></p>
+    <button class="btn primary">Publish event</button>
+  </form>
+</div></main>
+
+<!-- ============ AUTH MODAL ============ -->
+<div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <button class="modal-x" id="authClose" aria-label="Close">✕</button>
+    <h3 id="authTitle">Welcome to FamilyTime</h3>
+    <div class="tabs"><button id="tabLogin" class="tab on">Login</button><button id="tabSignup" class="tab">Sign up</button></div>
+    <form id="authForm" class="form" novalidate>
+      <label id="nameField" class="hidden">Full name<input id="authName" placeholder="Vikas Sharma"></label>
+      <label>Email<input id="authEmail" type="email" placeholder="you@example.com"></label>
+      <label>Password<input id="authPass" type="password" placeholder="Minimum 6 characters"></label>
+      <label id="phoneField" class="hidden">Mobile (for UPI / OTP in production)<input id="authPhone" placeholder="98765 43210"></label>
+      <p class="error" id="authError" role="alert"></p>
+      <button class="btn primary full" id="authSubmit">Login</button>
+    </form>
+    <p class="hint center">Demo account: <b>demo@familytime.in / demo123</b><br>Demo only — data stays in your browser (localStorage). Production build uses a real backend, OTP & Razorpay (see README).</p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<footer class="footer">
+  <div><b>🎭 FamilyTime</b><p>Shows · Travel · Stay — one trip, sorted.</p></div>
+  <div><h4>Partners (deep links)</h4><a href="https://www.redbus.in" target="_blank" rel="noopener">RedBus</a> · <a href="https://www.irctc.co.in" target="_blank" rel="noopener">IRCTC</a> · <a href="https://www.oyorooms.com" target="_blank" rel="noopener">OYO</a> · <a href="https://www.goibibo.com" target="_blank" rel="noopener">Goibibo</a> · <a href="https://www.makemytrip.com" target="_blank" rel="noopener">MakeMyTrip</a></div>
+  <div><h4>Trust</h4><p>Govt-ID verified · UPI secure payments · Transparent pricing · *Free cancellation on marked stays/travel</p></div>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
