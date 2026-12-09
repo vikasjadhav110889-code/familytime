@@ -67,5 +67,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .group-bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;background:var(--card2);border-radius:12px;padding:.7rem .9rem;margin-top:1rem}.group-bar select{width:auto}
 .share-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
 @media(min-width:900px){.summary{position:sticky;bottom:1rem;box-shadow:0 12px 35px #0008}}
+.smart-banner{background:linear-gradient(90deg,#2a6b4f,#1d4d38);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0;line-height:1.5}
+.home-city{display:grid;gap:.35rem;max-width:320px;margin:.8rem 0}
+.choice-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}.choice-head h3{margin:.2rem 0}
+.muted-pill{background:#3d346b}
+.stickybar{position:sticky;bottom:0;z-index:20;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(15,11,30,.95);backdrop-filter:blur(8px);border:1px solid #4a3f7d;border-radius:16px;padding:.8rem 1rem;margin:1rem 0 2rem}
+.sticky-total{font-weight:800;color:var(--accent2)}
 @media(max-width:640px){.seat{width:25px;height:25px}.detail-poster{width:100%}.searchbar>*{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

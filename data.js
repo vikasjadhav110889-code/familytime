@@ -22,6 +22,10 @@ const TRAVEL_TEMPLATES = [
  {mode:"Train", provider:"IRCTC · Duronto AC 3-Tier", depart:"23:00", arrive:"07:20", dur:"8h 20m", price:1390, tag:"Family berths", partner:"IRCTC", url:"https://www.irctc.co.in"},
  {mode:"Flight", provider:"IndiGo · Direct", depart:"09:15", arrive:"10:35", dur:"1h 20m", price:3899, tag:"Fastest", partner:"Goibibo", url:"https://www.goibibo.com/flights/"},
  {mode:"Cab", provider:"Private Cab · Innova (6-seater, per vehicle)", depart:"Anytime", arrive:"Door-to-door", dur:"~7 hrs", price:5499, tag:"Best for families", partner:"MakeMyTrip", url:"https://www.makemytrip.com/cabs/"},
+ {mode:"Train", provider:"ixigo · Vande Bharat (EC) — fastest train", depart:"07:00", arrive:"12:10", dur:"5h 10m", price:1890, tag:"⭐ Best rated", partner:"ixigo", url:"https://www.ixigo.com/trains"},
+ {mode:"Bus", provider:"MakeMyTrip · IntrCity SmartBus AC", depart:"21:45", arrive:"05:30", dur:"7h 45m", price:849, tag:"Live tracking", partner:"MakeMyTrip", url:"https://www.makemytrip.com/bus-tickets/"},
+ {mode:"Flight", provider:"EaseMyTrip · Air India Direct", depart:"06:30", arrive:"07:55", dur:"1h 25m", price:4199, tag:"No convenience fee*", partner:"EaseMyTrip", url:"https://www.easemytrip.com/flights.html"},
+ {mode:"Cab", provider:"Ola Outstation · Sedan (per vehicle)", depart:"Anytime", arrive:"Door-to-door", dur:"~7 hrs", price:4799, tag:"App pickup", partner:"Ola", url:"https://www.olacabs.com/outstation"},
 ];
 const STAYS = [
  {id:"s1", name:"Seaside Family Resort & Spa", type:"Resort", price:4299, rating:4.7, area:"Beach Road", amenities:["Pool","Family rooms","Breakfast","Pet friendly"], pool:true, family:true, pet:true, partner:"Goibibo", url:"https://www.goibibo.com/hotels/", emoji:"🏖️"},

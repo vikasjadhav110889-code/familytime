@@ -101,22 +101,30 @@
 <main id="view-checkout" class="view hidden">
   <div class="wrap narrow">
     <button class="link" id="backToDetail">← Back to show</button>
-    <h2>Almost done — let's finish your plan 🎉</h2>
-    <p class="hint">One step at a time. Skip anything you don't need — you can always add it later.</p>
-    <div class="progress" aria-hidden="true"><span id="wizProgress"></span></div>
-    <ol class="wizard" id="wizardSteps"><li data-w="1" class="on">🚌 Reach</li><li data-w="2">🏨 Stay</li><li data-w="3">👨‍👩‍👧 Family & ID</li><li data-w="4">💳 Review & Pay</li></ol>
+    <h2>Your plan — add only what you need 🎉</h2>
+    <div id="smartBanner" class="smart-banner" role="status"></div>
+    <label class="home-city">🏠 Your home city
+      <select id="homeCity"><option value="">Choose…</option></select>
+      <span class="hint">So we only suggest travel/stay if you actually need it.</span>
+    </label>
 
-    <section class="panel" data-panel="1">
-      <h3>🚌 How will you reach <span class="destCity"></span>?</h3>
-      <p class="hint">Live-style options from our partners. “Add to trip” bundles it into your single payment; “Partner site” deep-links you out.</p>
+    <section class="panel" id="travelPanel">
+      <div class="choice-head"><h3>🚌 Travel to <span class="destCity"></span> <span id="travelStatus" class="pill muted-pill">Optional</span></h3>
+      <div><button class="btn primary small" id="addTravelBtn">Add travel</button> <button class="btn ghost small" id="skipTravel">I don't need travel</button></div></div>
+      <p class="hint" id="travelHint"></p>
+      <div id="travelBody" class="hidden">
       <div class="chips"><button class="chip mode-chip on" data-mode="">All</button><button class="chip mode-chip" data-mode="Bus">🚌 Bus</button><button class="chip mode-chip" data-mode="Train">🚆 Train</button><button class="chip mode-chip" data-mode="Flight">✈️ Flight</button><button class="chip mode-chip" data-mode="Cab">🚕 Cab</button></div>
       <label>From city <input id="fromCity" value="Your City" class="small-input wide"></label>
       <div id="travelList" class="list"></div>
-      <button class="btn ghost" id="skipTravel">I'll manage travel myself →</button>
+      </div>
+      <div id="localTips" class="hidden"><p>🚕 Since it's your city, most people just do this:</p><div class="share-row"><a class="btn ghost small" href="https://www.olacabs.com" target="_blank" rel="noopener">Book Ola ↗</a><a class="btn ghost small" href="https://www.uber.com/in/en/ride/" target="_blank" rel="noopener">Book Uber ↗</a><a class="btn ghost small" href="https://www.zomato.com" target="_blank" rel="noopener">Food near the venue ↗</a></div></div>
     </section>
 
-    <section class="panel hidden" data-panel="2">
-      <h3>🏨 Stay in <span class="destCity"></span></h3>
+    <section class="panel" id="stayPanel">
+      <div class="choice-head"><h3>🏨 Stay in <span class="destCity"></span> <span id="stayStatus" class="pill muted-pill">Optional</span></h3>
+      <div><button class="btn primary small" id="addStayBtn">Add a stay</button> <button class="btn ghost small" id="skipStay">No stay needed</button></div></div>
+      <p class="hint" id="stayHint"></p>
+      <div id="stayBody" class="hidden">
       <div class="filters-row">
         <select id="stayType"><option value="">All stays</option><option>Hotel</option><option>Resort</option><option>Homestay</option><option>Hostel</option></select>
         <label><input type="checkbox" id="stayFamily"> Family rooms</label>
@@ -126,11 +134,11 @@
         <label>Rooms <input id="rooms" type="number" value="1" min="1" max="10" class="small-input"></label>
       </div>
       <div id="stayList" class="list"></div>
-      <button class="btn ghost" id="skipStay">No stay needed →</button>
+      </div>
     </section>
 
-    <section class="panel hidden" data-panel="3">
-      <h3>👨‍👩‍👧 Travellers & Government ID verification</h3>
+    <section class="panel" id="familyPanel">
+      <h3>👨‍👩‍👧 Who's coming & Government ID</h3>
       <p class="hint">Required for travel/stay partners & venue entry. ID number is masked & stored only as a verified flag on this device (demo).</p>
       <div id="travellerList"></div>
       <button class="btn ghost small" id="addTraveller">+ Add traveller (split cost)</button>
@@ -143,10 +151,10 @@
       </div>
     </section>
 
-    <section class="panel hidden" data-panel="4">
+    <section class="panel hidden" id="paymentPanel">
       <h3>💳 Review your plan & pay</h3>
       <div id="itineraryPreview" class="timeline"></div>
-      <p class="hint">Looks good? Pay once — tickets, ride and stay are all included.</p>
+      <p class="hint">Looks good? Pay once for everything you've added — nothing more, nothing forced.</p>
       <div class="pay-methods" role="radiogroup" aria-label="Payment method">
         <label class="pay-card"><input type="radio" name="pay" value="GPay UPI" checked><span>🟢 Google Pay</span></label>
         <label class="pay-card"><input type="radio" name="pay" value="PhonePe UPI"><span>🟣 PhonePe</span></label>
@@ -159,9 +167,10 @@
     </section>
 
     <aside class="summary" id="summaryBox"></aside>
-    <div class="wizard-nav">
-      <button class="btn ghost hidden" id="wizBack">← Back</button>
-      <button class="btn primary" id="wizNext">Continue →</button>
+    <div class="stickybar">
+      <span id="stickyTotal" class="sticky-total"></span>
+      <button class="btn primary" id="reviewPayBtn">I'm ready — Review & Pay →</button>
+      <button class="btn primary hidden" id="payNowBtn">Pay & confirm ✓</button>
     </div>
   </div>
 </main>

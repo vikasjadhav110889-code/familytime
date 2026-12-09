@@ -90,8 +90,21 @@ function syncSeatInfo(){const n=selectedSeats.size,total=[...selectedSeats].redu
 
 /* ---------- CHECKOUT ---------- */
 function startCheckout(){if(!requireAuth(null))return;const count=Math.max(1,selectedSeats.size);state.cart={event:detailEvent,seats:[...selectedSeats],travel:null,stay:null,nights:1,rooms:1,travellers:Array.from({length:count},(_,i)=>({name:i===0?state.user.name:""})),verified:store.get("ft_verified_"+state.user.email,false)};
- state.wiz=1;show("checkout");$$(".destCity").forEach(x=>x.textContent=detailEvent.city);renderTravel();renderStays();renderTravellers();setWiz(1);syncSummary()}
-function setWiz(n){state.wiz=n;$$("#wizardSteps li").forEach(li=>{const w=+li.dataset.w;li.classList.toggle("on",w===n);li.classList.toggle("done",w<n)});$$("[data-panel]").forEach(p=>p.classList.toggle("hidden",+p.dataset.panel!==n));$("#wizBack").classList.toggle("hidden",n===1);$("#wizProgress").style.width=(n/4*100)+"%";$("#wizNext").textContent=n===4?"Pay & confirm ✓":n===1?"Next: Where you'll stay →":n===2?"Next: Who's coming →":"Next: Review & pay →";syncSummary();window.scrollTo({top:0,behavior:"smooth"})}
+ show("checkout");$$(".destCity").forEach(x=>x.textContent=detailEvent.city);
+ const cities=[...new Set(allEvents().map(e=>e.city))].sort();$("#homeCity").innerHTML='<option value="">Choose…</option>'+cities.map(c=>`<option ${store.get("ft_home","")===c?"selected":""}>${esc(c)}</option>`).join("");
+ if(store.get("ft_home",""))$("#fromCity").value=store.get("ft_home","");
+ $("#travelBody").classList.add("hidden");$("#stayBody").classList.add("hidden");$("#paymentPanel").classList.add("hidden");$("#payNowBtn").classList.add("hidden");$("#reviewPayBtn").classList.remove("hidden");
+ renderTravel();renderStays();renderTravellers();updateSmart();syncSummary()}
+function updateSmart(){if(!state.cart)return;const e=state.cart.event,home=$("#homeCity").value,same=home&&home===e.city,late=parseInt(e.time)>=19;
+ store.set("ft_home",home);if(home)$("#fromCity").value=home;
+ $("#smartBanner").innerHTML=same?`🏠 <b>This show is in your city (${esc(e.city)})!</b> No travel or stay needed — just book, show up and enjoy. We've hidden the pushy stuff below; it's there only if you want it.`
+  :home?`✈️ <b>You're travelling ${esc(home)} → ${esc(e.city)} for this one.</b> Most families add their ride first, then a stay if the show runs late. Both are optional — add only what fits.`
+  :`🎟️ <b>Your show is booked-in-progress: ${esc(e.title)}, ${esc(e.city)}.</b> Tell us your home city above and we'll only suggest travel/stay if it actually makes sense. Everything below is your choice.`;
+ $("#localTips").classList.toggle("hidden",!same);
+ $("#travelHint").textContent=same?"Not needed for a hometown show — but available if someone's coming from out of town.":"Optional. Buses, trains, flights & cabs from RedBus, IRCTC, ixigo, MakeMyTrip, EaseMyTrip & Ola.";
+ $("#stayHint").textContent=same?"Only if guests are visiting or you fancy a staycation.":late?"💡 This show starts late ("+e.time+") — many families add a stay nearby instead of travelling back at night. Still your call.":"Optional. Add only if you'd rather not travel back the same day.";
+ if(!same&&home){$("#travelBody").classList.remove("hidden")}}
+$("#homeCity").addEventListener("change",()=>{updateSmart();renderTravel(currentMode);syncSummary()});
 function renderItinerary(){const el=$("#itineraryPreview");if(!el||!state.cart)return;const c=state.cart,t=totals();if(!t)return;
  el.innerHTML=`<div class="t-item"><span class="t-dot">🏠</span><div><b>Leave together</b><p class="meta">${c.travel?esc(c.travel.provider)+" · "+esc(c.travel.depart||""):"Travel: you're managing this yourselves"}</p></div></div>
  <div class="t-item"><span class="t-dot">🎟️</span><div><b>${esc(c.event.title)}</b><p class="meta">${c.event.date} · ${c.event.time} · ${esc(c.event.venue)}, ${esc(c.event.city)} · Seats ${c.seats.join(", ")}</p></div></div>
@@ -107,7 +120,10 @@ function renderStays(){$("#stayList").innerHTML=filteredStays().map(s=>`<div cla
  $$("[data-stay]").forEach(b=>b.onclick=()=>{const s=STAYS.find(x=>x.id===b.dataset.stay);state.cart.stay=state.cart.stay?.id===s.id?null:s;renderStays();syncSummary()})}
 ["stayType","stayFamily","stayPool","stayPet"].forEach(id=>$("#"+id).addEventListener("change",renderStays));
 ["nights","rooms"].forEach(id=>$("#"+id).addEventListener("input",()=>{state.cart.nights=Math.max(1,+$("#nights").value||1);state.cart.rooms=Math.max(1,+$("#rooms").value||1);syncSummary()}));
-$("#skipTravel").onclick=()=>{state.cart.travel=null;syncSummary();setWiz(2)};$("#skipStay").onclick=()=>{state.cart.stay=null;syncSummary();setWiz(3)};
+$("#addTravelBtn").onclick=()=>{$("#travelBody").classList.remove("hidden");$("#travelBody").scrollIntoView({behavior:"smooth",block:"center"})};
+$("#addStayBtn").onclick=()=>{$("#stayBody").classList.remove("hidden");$("#stayBody").scrollIntoView({behavior:"smooth",block:"center"})};
+$("#skipTravel").onclick=()=>{state.cart.travel=null;$("#travelBody").classList.add("hidden");renderTravel(currentMode);syncSummary();toast("No travel — got it 👍 You can add it anytime before paying")};
+$("#skipStay").onclick=()=>{state.cart.stay=null;$("#stayBody").classList.add("hidden");renderStays();syncSummary();toast("No stay — got it 👍")};
 $("#backToDetail").onclick=()=>{show("detail")};
 
 /* travellers + ID */
@@ -131,18 +147,20 @@ function syncSummary(){const t=totals();if(!t)return;const c=state.cart;$("#summ
  <div class="row"><span>${c.stay?`🏨 Stay: ${esc(c.stay.name)} · ${$("#nights").value} night(s) × ${$("#rooms").value} room(s)`:"🏨 Stay: not added"}</span><span>${inr(t.stay)}</span></div>
  <div class="row"><span>Convenience fee (2%)</span><span>${inr(t.fee)}</span></div><div class="row"><span>Taxes (5%)</span><span>${inr(t.tax)}</span></div>
  <div class="row total"><span>Total</span><span>${inr(t.total)}</span></div>
- <p class="hint">👨‍👩‍👧 Split: ${inr(Math.ceil(t.total/t.pax))} per person (${t.pax} traveller(s)) · Pay via UPI in one go — no need to pay each partner separately.</p>`;renderItinerary()}
-/* wizard nav */
-$("#wizBack").onclick=()=>setWiz(Math.max(1,state.wiz-1));
-$("#wizNext").onclick=()=>{const w=state.wiz;
- if(w===1)return setWiz(2); if(w===2)return setWiz(3);
- if(w===3){if(state.cart.travellers.some(t=>!t.name.trim()))return toast("Please enter every traveller's name 👨‍👩‍👧");if(!state.cart.verified)return toast("Please verify a Government ID to continue 🆔");return setWiz(4)}
- pay()};
+ <p class="hint">👨‍👩‍👧 Split: ${inr(Math.ceil(t.total/t.pax))} per person (${t.pax} traveller(s)) · Pay via UPI in one go — no need to pay each partner separately.</p>`;
+ const st=$("#stickyTotal");if(st)st.textContent=`${inr(t.total)} · ${inr(Math.ceil(t.total/t.pax))}/person`;
+ const ts=$("#travelStatus");if(ts)ts.textContent=c.travel?"✓ Added":"Optional";const ss=$("#stayStatus");if(ss)ss.textContent=c.stay?"✓ Added":"Optional";renderItinerary()}
+/* user chooses when they're ready — no forced steps */
+$("#reviewPayBtn").onclick=()=>{
+ if(state.cart.travellers.some(t=>!t.name.trim())){$("#familyPanel").scrollIntoView({behavior:"smooth"});return toast("Just one thing: add every traveller's name 👨‍👩‍👧")}
+ if(!state.cart.verified){$("#familyPanel").scrollIntoView({behavior:"smooth"});return toast("One quick Govt ID check and you're done 🆔")}
+ $("#paymentPanel").classList.remove("hidden");$("#reviewPayBtn").classList.add("hidden");$("#payNowBtn").classList.remove("hidden");renderItinerary();$("#paymentPanel").scrollIntoView({behavior:"smooth"})};
+$("#payNowBtn").onclick=()=>pay();
 function luhn(n){let s=0,d=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(d&&(x*=2)>9)x-=9;s+=x;d=!d}return n.length>=15&&s%10===0}
 function pay(){const method=document.querySelector('input[name=pay]:checked').value,err=$("#payError");err.textContent="";
  if(method.includes("UPI")){const upi=$("#upiId").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi))return err.textContent="Enter a valid UPI ID (e.g. vikas@okhdfcbank / 98765@paytm)."}
  else{const num=$("#cardNum").value.replace(/\s/g,"");if(!luhn(num))return err.textContent="Card number looks invalid — check and retry.";if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test($("#cardExp").value.trim()))return err.textContent="Expiry must be MM/YY.";if(!/^\d{3}$/.test($("#cardCvv").value))return err.textContent="Enter the 3-digit CVV."}
- const btn=$("#wizNext");btn.disabled=true;btn.textContent="Contacting "+method+"… ⏳";
+ const btn=$("#payNowBtn");btn.disabled=true;btn.textContent="Contacting "+method+"… ⏳";
  setTimeout(()=>{btn.disabled=false;btn.textContent="Pay & confirm ✓";completeBooking(method)},1200)}
 function completeBooking(method){const t=totals(),c=state.cart;const ref="FT"+Date.now().toString(36).toUpperCase().slice(-8);
  const b={ref,eventId:c.event.id,title:c.event.title,city:c.event.city,venue:c.event.venue,date:$("#dDate")?.value||c.event.date,time:c.event.time,seats:c.seats,
