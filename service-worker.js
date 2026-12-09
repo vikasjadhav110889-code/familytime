@@ -1,5 +1,5 @@
 /* FamilyTime service worker — makes the app installable & offline-friendly */
-const CACHE = "familytime-v4";
+const CACHE = "familytime-v5";
 const CORE = ["./", "./index.html", "./styles.css", "./data.js", "./app.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
