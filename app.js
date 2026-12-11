@@ -80,6 +80,7 @@ function renderDetail(){const e=detailEvent,taken=takenSeats(e.id);let seats="";
  ${seats}<div class="legend"><span>⬜ Available</span><span>🟩 Selected</span><span>⬛ Sold out</span><span>🟨 Premium (A–B)</span></div>
  <p id="seatInfo" class="hint">Select seats to continue</p><div class="share-row" style="justify-content:center"><button class="btn primary" id="toCheckout" disabled>Select seats first</button><button class="btn ghost" id="justShow" disabled>✅ Just book this show — done</button></div><p class="hint">"Just book" skips travel & stay completely. The other button lets you add them if you wish.</p></div></div>`;
  $$(".seat:not(.taken)").forEach(b=>b.onclick=()=>{const id=b.dataset.seat;selectedSeats.has(id)?selectedSeats.delete(id):selectedSeats.add(id);b.classList.toggle("sel");syncSeatInfo()});
+ enhanceDates($("#detailWrap"));
  $("#bestSeats").onclick=()=>{const n=+$("#groupSize").value;state.plan.people=n;store.set("ft_plan",state.plan);const taken=takenSeats(e.id);selectedSeats=new Set();
   const rows=["E","D","F","C","G","B","H","A","I","J"];outer:for(const r of rows){for(let start=3;start<=8;start++){const block=Array.from({length:n},(_,i)=>r+(start+i));if(block.every(id=>!taken.has(id))){block.forEach(id=>selectedSeats.add(id));break outer}}}
   if(selectedSeats.size<n){for(const r of rows)for(let i=1;i<=12&&selectedSeats.size<n;i++){const id=r+i;if(!taken.has(id))selectedSeats.add(id)}}
@@ -213,5 +214,8 @@ $("#installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();
  else toast("To install: open your browser menu ⋮ and tap 'Install app / Add to Home screen' 📲",6000)};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}))}
 
+/* Visible calendar button on every date field (same look on all browsers/phones) */
+function enhanceDates(scope=document){scope.querySelectorAll('input[type="date"]:not([data-cal])').forEach(inp=>{inp.dataset.cal="1";const w=document.createElement("span");w.className="date-wrap";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const b=document.createElement("button");b.type="button";b.className="cal-btn";b.textContent="📅";b.title="Tap to open calendar";b.setAttribute("aria-label","Open calendar to pick a date");b.onclick=e=>{e.preventDefault();e.stopPropagation();try{inp.showPicker()}catch{inp.focus();inp.click()}};w.appendChild(b)})}
+
 /* init */
-syncUserUI();initFilters();renderEvents();
+syncUserUI();initFilters();renderEvents();enhanceDates();
