@@ -20,6 +20,8 @@
   <a class="logo" href="#" data-nav="home">🎭 <span>Family<em>Time</em></span></a>
   <nav class="nav" aria-label="Main">
     <button data-nav="home" class="navlink active">Discover</button>
+    <button class="navlink" data-solo="travel">🚌 Travel</button>
+    <button class="navlink" data-solo="stay">🏨 Stays</button>
     <button data-nav="trips" class="navlink">My Trips <span id="tripCount" class="badge hidden">0</span></button>
     <button data-nav="add" class="navlink">+ List an Event</button>
   </nav>
@@ -46,7 +48,7 @@
           <label>Who's coming?<select id="planWho"><option>Family</option><option>Friends</option><option>Couple</option><option>Just me</option></select></label>
           <label>How many people?<select id="planPeople"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
           <label>Where to?<select id="planCity"><option value="">Anywhere</option></select></label>
-          <label>When?<input id="planDate" type="date"></label>
+          <label>📅 When? (tap the orange calendar)<input id="planDate" type="date"></label>
         </div>
         <button class="btn primary full" type="submit">Find shows for us →</button>
         <ol class="flow-mini"><li class="on">1 · Who's coming</li><li>2 · Pick a show</li><li>3 · Ride & stay</li><li>4 · Pay together</li></ol>
@@ -62,6 +64,16 @@
         <span>🆔 Govt-ID verified bookings</span><span>💳 GPay · PhonePe · Paytm UPI</span><span>↩️ Free cancellation*</span><span>👨‍👩‍👧 Group split built-in</span>
       </div>
     </div>
+  </section>
+
+  <section class="section">
+    <h2>Book one thing, or combine — your choice 🧩</h2>
+    <div class="module-grid">
+      <button class="module-card m-show" data-scroll-events><span>🎟️</span><b>Just a Show</b><small>Book the event & done. No travel/stay pressure.</small></button>
+      <button class="module-card m-travel" data-solo="travel"><span>🚌</span><b>Just Travel</b><small>Bus · Train · Flight · Cab — no show needed.</small></button>
+      <button class="module-card m-stay" data-solo="stay"><span>🏨</span><b>Just a Stay</b><small>Hotels & resorts — no show needed.</small></button>
+    </div>
+    <p class="hint center">Travelling for a show? Book the show first — we'll <i>suggest</i> travel/stay, never force them.</p>
   </section>
 
   <section class="section">
@@ -107,6 +119,15 @@
       <select id="homeCity"><option value="">Choose…</option></select>
       <span class="hint">So we only suggest travel/stay if you actually need it.</span>
     </label>
+    <div id="soloSetup" class="panel hidden">
+      <h3 id="soloTitle">Book on its own</h3>
+      <div class="planner-grid">
+        <label>City <select id="soloCity"></select></label>
+        <label>📅 Date <input id="soloDate" type="date"></label>
+        <label>People <select id="soloPeople"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      </div>
+      <p class="hint">No show attached — and that's perfectly fine. Add one later only if you wish.</p>
+    </div>
 
     <section class="panel" id="travelPanel">
       <div class="choice-head"><h3>🚌 Travel to <span class="destCity"></span> <span id="travelStatus" class="pill muted-pill">Optional</span></h3>
